@@ -1,0 +1,32 @@
+name: Update Kodi EPG
+
+on:
+  schedule:
+    - cron: '0 4 */3 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-epg:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: EPG Dateien herunterladen
+        run: |
+          BASE1="https://epgshare01.online"
+          BASE2="https://epg.ovh"
+          curl -s -L -A "Mozilla/5.0" "${BASE1}/epgshare01/epg_ripper_DE1.xml.gz" -o epg_ripper_DE1.xml.gz
+          curl -s -L -A "Mozilla/5.0" "${BASE1}/epgshare01/epg_ripper_AT1.xml.gz" -o epg_ripper_AT1.xml.gz
+          curl -s -L -A "Mozilla/5.0" "${BASE1}/epgshare01/epg_ripper_CH1.xml.gz" -o epg_ripper_CH1.xml.gz
+          curl -s -L -A "Mozilla/5.0" "${BASE2}/pltv.gz" -o epg_polen.xml.gz
+
+      - name: Dateien im Repository speichern
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@https://github.com"
+          git add *.xml.gz
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Automatisches EPG Update" && git push)
