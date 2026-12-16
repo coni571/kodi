@@ -20,27 +20,27 @@ jobs:
           BASE1="https://epgshare01.online"
           BASE_BP="http://my-place"".""bplaced.net"
           
-          # Bestehende epgshare01 Dateien (DE1, AT1, CH1, PL1)
+          # 1. Bestehende epgshare01 Dateien (DE1, AT1, CH1, PL1)
           for file in epg_ripper_DE1.xml.gz epg_ripper_AT1.xml.gz epg_ripper_CH1.xml.gz epg_ripper_PL1.xml.gz; do
-            curl -f -s -L --retry 3 --retry-delay 5 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" "${BASE1}/epgshare01/${file}" -o "${file}.tmp"
+            curl -f -s -L --max-time 20 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" "${BASE1}/epgshare01/${file}" -o "${file}.tmp" || true
             if [ -s "${file}.tmp" ]; then
               mv "${file}.tmp" "${file}"
               echo "${file} erfolgreich geladen."
             else
               rm -f "${file}.tmp"
-              echo "Warnung: ${file} war leer."
+              echo "Warnung: ${file} nicht geladen."
             fi
           done
 
-          # Neue bplaced.net Dateien (DE & PL)
+          # 2. Neue bplaced.net Dateien (DE & PL - max. 15 Sek. Wartezeit)
           for bpfile in epg_de.xml.gz epg_pl.xml.gz; do
-            curl -f -s -L --retry 3 --retry-delay 5 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" -e "${BASE_BP}/" "${BASE_BP}/sources/epg/${bpfile}" -o "bp_${bpfile}.tmp"
+            curl -f -s -L --max-time 15 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" -e "${BASE_BP}/" "${BASE_BP}/sources/epg/${bpfile}" -o "bp_${bpfile}.tmp" || true
             if [ -s "bp_${bpfile}.tmp" ]; then
               mv "bp_${bpfile}.tmp" "bp_${bpfile}"
               echo "bp_${bpfile} erfolgreich geladen."
             else
               rm -f "bp_${bpfile}.tmp"
-              echo "Warnung: ${bpfile} war leer."
+              echo "Warnung: ${bpfile} von bplaced blockiert."
             fi
           done
 
