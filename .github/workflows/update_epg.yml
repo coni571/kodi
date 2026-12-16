@@ -17,7 +17,7 @@ jobs:
 
       - name: Alle EPG Dateien herunterladen
         run: |
-          BASE1="https://epgshare01.online"
+          BASE1="https://epgshare01"".""online"
           BASE_BP="http://my-place"".""bplaced.net"
           
           # 1. Bestehende epgshare01 Dateien (DE1, AT1, CH1, PL1)
@@ -44,9 +44,18 @@ jobs:
             fi
           done
 
+      - name: M3U Playlists bereinigen (tvg-id und (7) entfernen)
+        run: |
+          for m3u in Germany.m3u Poland.m3u; do
+            if [ -f "${m3u}" ]; then
+              sed -E -e 's/ tvg-id="[^"]*"//g' -e 's/ \([0-9]+\)//g' "${m3u}" > "clean_${m3u}"
+              echo "${m3u} bereinigt als clean_${m3u}."
+            fi
+          done
+
       - name: Dateien im Repository speichern
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@https://github.com"
-          git add *.xml.gz
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Automatisches EPG Update" && git push)
+          git config user.email "github-actions[bot]@users.noreply.""github.com"
+          git add *.xml.gz clean_*.m3u
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Automatisches EPG & M3U Update" && git push)
