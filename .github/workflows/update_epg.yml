@@ -23,7 +23,7 @@ jobs:
           curl -s -L -A "Mozilla/5.0" "${BASE1}/epgshare01/epg_ripper_AT1.xml.gz" -o epg_ripper_AT1.xml.gz
           curl -s -L -A "Mozilla/5.0" "${BASE1}/epgshare01/epg_ripper_CH1.xml.gz" -o epg_ripper_CH1.xml.gz
           curl -s -L -A "Mozilla/5.0" "${BASE2}/pltv.gz" -o epg_polen_ovh.xml.gz
-          curl -s -L -A "Mozilla/5.0" "${BASE1}/epgshare01/epg_ripper_PL1.xml.gz" -o epg_polen.xml.gz
+          curl -s -L -A "Mozilla/5.0" "${BASE1}/epgshare01/epg_ripper_PL1.xml.gz" -o epg_ripper_PL1.xml.gz
 
       - name: Dateien im Repository speichern
         run: |
