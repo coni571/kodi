@@ -15,11 +15,12 @@ jobs:
       - name: Repository auschecken
         uses: actions/checkout@v4
 
-      - name: EPG Dateien herunterladen
+      - name: Alle EPG Dateien herunterladen
         run: |
           BASE1="https://epgshare01.online"
-          BASE2="https://epg.ovh"
+          BASE_BP="http://bplaced.net"
           
+          # Bestehende epgshare01 Dateien (DE1, AT1, CH1, PL1)
           for file in epg_ripper_DE1.xml.gz epg_ripper_AT1.xml.gz epg_ripper_CH1.xml.gz epg_ripper_PL1.xml.gz; do
             curl -f -s -L --retry 3 --retry-delay 5 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" "${BASE1}/epgshare01/${file}" -o "${file}.tmp"
             if [ -s "${file}.tmp" ]; then
@@ -27,16 +28,21 @@ jobs:
               echo "${file} erfolgreich geladen."
             else
               rm -f "${file}.tmp"
-              echo "Warnung: ${file} war leer, alte Datei bleibt erhalten."
+              echo "Warnung: ${file} war leer."
             fi
           done
 
-          curl -f -s -L --retry 3 --retry-delay 5 -A "Mozilla/5.0" "${BASE2}/pltv.gz" -o epg_polen_ovh.xml.gz.tmp
-          if [ -s epg_polen_ovh.xml.gz.tmp ]; then
-            mv epg_polen_ovh.xml.gz.tmp epg_polen_ovh.xml.gz
-          else
-            rm -f epg_polen_ovh.xml.gz.tmp
-          fi
+          # Neue bplaced.net Dateien (DE & PL)
+          for bpfile in epg_de.xml.gz epg_pl.xml.gz; do
+            curl -f -s -L --retry 3 --retry-delay 5 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" -e "${BASE_BP}/" "${BASE_BP}/sources/epg/${bpfile}" -o "bp_${bpfile}.tmp"
+            if [ -s "bp_${bpfile}.tmp" ]; then
+              mv "bp_${bpfile}.tmp" "bp_${bpfile}"
+              echo "bp_${bpfile} erfolgreich geladen."
+            else
+              rm -f "bp_${bpfile}.tmp"
+              echo "Warnung: ${bpfile} war leer."
+            fi
+          done
 
       - name: Dateien im Repository speichern
         run: |
