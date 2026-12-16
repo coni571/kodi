@@ -18,7 +18,7 @@ jobs:
       - name: Alle EPG Dateien herunterladen
         run: |
           BASE1="https://epgshare01.online"
-          BASE_BP="http://bplaced.net"
+          BASE_BP="http://my-place"".""bplaced.net"
           
           # Bestehende epgshare01 Dateien (DE1, AT1, CH1, PL1)
           for file in epg_ripper_DE1.xml.gz epg_ripper_AT1.xml.gz epg_ripper_CH1.xml.gz epg_ripper_PL1.xml.gz; do
