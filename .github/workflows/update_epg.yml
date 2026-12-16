@@ -19,11 +19,24 @@ jobs:
         run: |
           BASE1="https://epgshare01.online"
           BASE2="https://epg.ovh"
-          curl -s -L -A "Mozilla/5.0" "${BASE1}/epgshare01/epg_ripper_DE1.xml.gz" -o epg_ripper_DE1.xml.gz
-          curl -s -L -A "Mozilla/5.0" "${BASE1}/epgshare01/epg_ripper_AT1.xml.gz" -o epg_ripper_AT1.xml.gz
-          curl -s -L -A "Mozilla/5.0" "${BASE1}/epgshare01/epg_ripper_CH1.xml.gz" -o epg_ripper_CH1.xml.gz
-          curl -s -L -A "Mozilla/5.0" "${BASE2}/pltv.gz" -o epg_polen_ovh.xml.gz
-          curl -s -L -A "Mozilla/5.0" "${BASE1}/epgshare01/epg_ripper_PL1.xml.gz" -o epg_ripper_PL1.xml.gz
+          
+          for file in epg_ripper_DE1.xml.gz epg_ripper_AT1.xml.gz epg_ripper_CH1.xml.gz epg_ripper_PL1.xml.gz; do
+            curl -f -s -L --retry 3 --retry-delay 5 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" "${BASE1}/epgshare01/${file}" -o "${file}.tmp"
+            if [ -s "${file}.tmp" ]; then
+              mv "${file}.tmp" "${file}"
+              echo "${file} erfolgreich geladen."
+            else
+              rm -f "${file}.tmp"
+              echo "Warnung: ${file} war leer, alte Datei bleibt erhalten."
+            fi
+          done
+
+          curl -f -s -L --retry 3 --retry-delay 5 -A "Mozilla/5.0" "${BASE2}/pltv.gz" -o epg_polen_ovh.xml.gz.tmp
+          if [ -s epg_polen_ovh.xml.gz.tmp ]; then
+            mv epg_polen_ovh.xml.gz.tmp epg_polen_ovh.xml.gz
+          else
+            rm -f epg_polen_ovh.xml.gz.tmp
+          fi
 
       - name: Dateien im Repository speichern
         run: |
