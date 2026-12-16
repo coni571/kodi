@@ -15,47 +15,37 @@ jobs:
       - name: Repository auschecken
         uses: actions/checkout@v4
 
-      - name: Alle EPG Dateien herunterladen
+      - name: Alle 6 EPG Dateien herunterladen
         run: |
           BASE1="https://epgshare01"".""online"
           BASE_BP="http://my-place"".""bplaced.net"
           
-          # 1. Bestehende epgshare01 Dateien (DE1, AT1, CH1, PL1)
+          # 1. Die 4 epgshare01 Dateien (DE1, AT1, CH1, PL1)
           for file in epg_ripper_DE1.xml.gz epg_ripper_AT1.xml.gz epg_ripper_CH1.xml.gz epg_ripper_PL1.xml.gz; do
-            curl -f -s -L --max-time 20 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" "${BASE1}/epgshare01/${file}" -o "${file}.tmp" || true
+            curl -f -s -L --max-time 20 -A "Mozilla/5.0" "${BASE1}/epgshare01/${file}" -o "${file}.tmp" || true
             if [ -s "${file}.tmp" ]; then
               mv "${file}.tmp" "${file}"
-              echo "${file} erfolgreich geladen."
             else
               rm -f "${file}.tmp"
-              echo "Warnung: ${file} nicht geladen."
             fi
           done
 
-          # 2. Neue bplaced.net Dateien (DE & PL - max. 15 Sek. Wartezeit)
+          # 2. Die 2 bplaced.net Dateien (DE & PL)
           for bpfile in epg_de.xml.gz epg_pl.xml.gz; do
-            curl -f -s -L --max-time 15 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" -e "${BASE_BP}/" "${BASE_BP}/sources/epg/${bpfile}" -o "bp_${bpfile}.tmp" || true
+            curl -f -s -L --max-time 15 -A "Mozilla/5.0" -e "${BASE_BP}/" "${BASE_BP}/sources/epg/${bpfile}" -o "bp_${bpfile}.tmp" || true
             if [ -s "bp_${bpfile}.tmp" ]; then
               mv "bp_${bpfile}.tmp" "bp_${bpfile}"
-              echo "bp_${bpfile} erfolgreich geladen."
             else
               rm -f "bp_${bpfile}.tmp"
-              echo "Warnung: ${bpfile} von bplaced blockiert."
             fi
           done
 
-      - name: M3U Playlists bereinigen (tvg-id und (7) entfernen)
-        run: |
-          for m3u in Germany.m3u Poland.m3u; do
-            if [ -f "${m3u}" ]; then
-              sed -E -e 's/ tvg-id="[^"]*"//g' -e 's/ \([0-9]+\)//g' "${m3u}" > "clean_${m3u}"
-              echo "${m3u} bereinigt als clean_${m3u}."
-            fi
-          done
+          # 3. Alte nicht mehr benötigte Dateien aufräumen
+          rm -f epg_polen.xml.gz epg_polen_ovh.xml.gz
 
       - name: Dateien im Repository speichern
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.""github.com"
-          git add *.xml.gz clean_*.m3u
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Automatisches EPG & M3U Update" && git push)
+          git add -A
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Automatisches EPG Update" && git push)
